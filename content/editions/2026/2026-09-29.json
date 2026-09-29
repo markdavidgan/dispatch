@@ -1,0 +1,149 @@
+{
+  "schema": "dispatch.edition/v1",
+  "id": "2026-09-29",
+  "edition_date": "2026-09-29",
+  "timezone": "Asia/Manila",
+  "coverage": {
+    "from": "2026-09-28T00:00:00+08:00",
+    "to": "2026-09-29T00:00:00+08:00"
+  },
+  "kind": "briefing",
+  "title": "AI SDK hardens streaming against unreliable tool-call IDs and dropped clients",
+  "lead": "The AI SDK merged two streaming reliability fixes: one for OpenAI-compatible gateways that send inconsistent tool-call IDs, one for response pipes left running after a client disconnects. Astro's next branch moved its Cloudflare adapter to version 2 of Cloudflare's Vite plugin and removed its Wrangler dependency, and Workflow SDK's web UI dropped Express.",
+  "developments": [
+    {
+      "id": "ai-sdk-streamed-tool-call-tracking",
+      "repo": "vercel/ai",
+      "category": "merged_pr",
+      "headline": "Streamed tool calls no longer trust gateway IDs and indices blindly",
+      "facts": "PR #18445 rewrites the shared tracker for streamed tool calls. OpenAI-compatible gateways may omit, blank, repeat or change tool-call IDs and indices, which previously caused thrown turns, merged inputs, lost or split calls and incorrect ordering. The tracker now correlates calls using ID, index, function name, incremental argument structure and explicit-start evidence; keeps ID aliases; generates bounded unique fallback IDs; ignores ambiguous deltas instead of attributing them arbitrarily; and no longer depends on the tool_call.type field. The PR lists provider-utils, OpenAI, OpenAI Compatible and Groq among the affected packages.",
+      "analysis": "Anyone routing AI SDK traffic through a third-party OpenAI-compatible gateway has been exposed to silently corrupted tool calls. This is the kind of fix that makes multi-provider agents dependable rather than merely possible.",
+      "sources": [
+        {
+          "url": "https://github.com/vercel/ai/pull/18445",
+          "kind": "pull_request",
+          "label": "PR #18445",
+          "event_date": "2026-09-28"
+        }
+      ]
+    },
+    {
+      "id": "ai-sdk-stream-pipe-client-disconnect",
+      "repo": "vercel/ai",
+      "category": "merged_pr",
+      "headline": "Response streams now cancel their source when the client disconnects",
+      "facts": "PR #21578 fixes writeToServerResponse, which awaited drain only after backpressure and neither observed premature response closure nor cancelled its reader. Client disconnects therefore left piping promises pending and source streams running. The fix handles premature close and destroyed responses by cancelling the stream reader, releasing drain waits and stopping further writes, with regression tests for disconnects during streaming and backpressure. It fixes issue #21576 and ships as a patch changeset.",
+      "analysis": "On a Node server, an abandoned model stream is not free: it keeps the upstream request, and its cost, alive. Servers that stream model output to browsers should pick up the patch release.",
+      "sources": [
+        {
+          "url": "https://github.com/vercel/ai/pull/21578",
+          "kind": "pull_request",
+          "label": "PR #21578",
+          "event_date": "2026-09-28"
+        }
+      ]
+    },
+    {
+      "id": "ai-sdk-azure-mai-transcribe-2",
+      "repo": "vercel/ai",
+      "category": "merged_pr",
+      "headline": "Azure provider routes MAI-Transcribe-2 through the existing transcription API",
+      "facts": "PR #20836 adds MAI-Transcribe-2 support to the Azure provider without a new method: .transcription() selects Azure Speech for that model and keeps OpenAI as the default for other model IDs. providerOptions.azure.api overrides the routing for custom deployment names. The PR adds diarization, timestamp, style, locale and phrase-list options, an azure.transcriptionModel() alias, and a speechBaseURL setting. It covers file-based transcription only; streaming is out of scope.",
+      "sources": [
+        {
+          "url": "https://github.com/vercel/ai/pull/20836",
+          "kind": "pull_request",
+          "label": "PR #20836",
+          "event_date": "2026-09-28"
+        }
+      ]
+    },
+    {
+      "id": "astro-cloudflare-vite-plugin-v2",
+      "repo": "withastro/astro",
+      "category": "merged_pr",
+      "headline": "Astro's next Cloudflare adapter drops Wrangler configuration for cloudflare.config.ts",
+      "facts": "PR #18119, merged into Astro's next branch rather than main, updates @astrojs/cloudflare to version 2 of @cloudflare/vite-plugin and deployment with the cf CLI. Projects replace Wrangler configuration with a cloudflare.config.ts file that imports from cf/config, and use cf instead of Wrangler to deploy. The adapter's configPath option is removed, and wrangler is no longer a peer dependency. The PR links a companion documentation PR in withastro/docs.",
+      "analysis": "This is a breaking change headed for the next major release. Cloudflare-hosted Astro sites should plan the configuration move before upgrading.",
+      "uncertainty": "The PR does not say which Astro release will ship it.",
+      "sources": [
+        {
+          "url": "https://github.com/withastro/astro/pull/18119",
+          "kind": "pull_request",
+          "label": "PR #18119 (next)",
+          "event_date": "2026-09-28"
+        }
+      ]
+    },
+    {
+      "id": "astro-server-islands-dev-renderers",
+      "repo": "withastro/astro",
+      "category": "issue_resolution",
+      "headline": "Server islands with framework components render again in astro dev",
+      "facts": "PR #18000 fixes server islands rendering empty in astro dev when the island request uses a different manifest object than the page render, for example with a custom src/fetch.ts built on astro/fetch. It is most visible in Safari. Built-in routes such as /_server-islands/[name] returned before renderers were loaded, so framework components threw NoMatchingRenderer. The fix reorders that code, adds a regression test, and closes issue #18094.",
+      "sources": [
+        {
+          "url": "https://github.com/withastro/astro/pull/18000",
+          "kind": "pull_request",
+          "label": "PR #18000",
+          "event_date": "2026-09-28"
+        }
+      ]
+    },
+    {
+      "id": "workflow-web-express-to-srvx",
+      "repo": "vercel/workflow",
+      "category": "engineering_change",
+      "headline": "Workflow SDK's web UI replaces Express with srvx",
+      "facts": "PR #3193 removes Express from @workflow/web. srvx now provides the HTTP listener and static asset serving through srvx/static, and React Router's request handler is called directly instead of through the @react-router/express adapter. The PR notes this works because srvx and React Router both use the Web-standard Request and Response types.",
+      "analysis": "Dropping a Node-specific framework for Web-standard primitives makes the inspection UI easier to run outside a classic Node server.",
+      "sources": [
+        {
+          "url": "https://github.com/vercel/workflow/pull/3193",
+          "kind": "pull_request",
+          "label": "PR #3193",
+          "event_date": "2026-09-28"
+        }
+      ]
+    },
+    {
+      "id": "hydrogen-cart-keyboard-focus",
+      "repo": "Shopify/hydrogen",
+      "category": "merged_pr",
+      "headline": "Hydrogen keeps keyboard focus in the cart when a line is removed",
+      "facts": "PR #4055, merged into the preview branch during the Hydrogen 3 GA bug hunt, fixes focus dropping to the document body when a keyboard user removes a cart line. Focus now moves to the same control on the neighbouring line, or to the cart heading when the last line is removed. The change moves focus in beforeSubmit, before the optimistic removal unmounts the focused button.",
+      "sources": [
+        {
+          "url": "https://github.com/Shopify/hydrogen/pull/4055",
+          "kind": "pull_request",
+          "label": "PR #4055 (preview)",
+          "event_date": "2026-09-28"
+        }
+      ]
+    }
+  ],
+  "routine": [
+    {
+      "repo": "vercel/ai",
+      "note": "Automated backports, example updates, a harness workDir option and a Claude Code SDK bump for the harness package."
+    },
+    {
+      "repo": "withastro/astro",
+      "note": "Renovate dependency updates (es-module-lexer v3, js-yaml to yaml, Netlify adapter) and a Markdown code-block language fix."
+    },
+    {
+      "repo": "Shopify/hydrogen",
+      "note": "Test pruning on the preview branch."
+    }
+  ],
+  "provenance": {
+    "generator": "claude-code",
+    "prompt_version": "1",
+    "generated_at": "2026-09-29T21:52:00+08:00",
+    "published_at": "2026-09-29T21:58:00+08:00",
+    "publication": "publish-script",
+    "note": "Test run of the daily prompt, executed by Claude Code against the same sources and rules before the ChatGPT task was scheduled. Published with the publish script."
+  },
+  "revision": 1,
+  "corrections": []
+}
