@@ -1,4 +1,4 @@
-export const IS_DEMO = false;
+export const IS_STATIC = false;
 
 const API_BASE = "/api";
 
@@ -70,6 +70,11 @@ export async function fetchPodcastEpisodes(slug: string) {
 }
 
 // Audio
+export async function fetchCollections() {
+  // Collections belong to the static publication's content contract.
+  return [];
+}
+
 export function audioUrl(key: string) {
   return `${API_BASE}/audio?key=${encodeURIComponent(key)}`;
 }

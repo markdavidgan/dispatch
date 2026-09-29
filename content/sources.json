@@ -1,0 +1,28 @@
+{
+  "schema": "dispatch.sources/v1",
+  "collections": [
+    {
+      "id": "open-source",
+      "title": "Open-source desk",
+      "description": "A curated set of public tools and frameworks relevant to product engineers. Tracked because their changes matter to people building software, not because Dispatch is affiliated with them.",
+      "repos": [
+        { "repo": "anthropics/claude-code", "slug": "claude-code", "name": "Claude Code", "kind": "tool", "visibility": "public" },
+        { "repo": "vercel/ai", "slug": "ai-sdk", "name": "AI SDK", "kind": "library", "visibility": "public" },
+        { "repo": "vercel/workflow", "slug": "workflow-sdk", "name": "Workflow SDK", "kind": "library", "visibility": "public" },
+        { "repo": "withastro/astro", "slug": "astro", "name": "Astro", "kind": "framework", "visibility": "public" },
+        { "repo": "Shopify/hydrogen", "slug": "hydrogen", "name": "Hydrogen", "kind": "framework", "visibility": "public" },
+        { "repo": "Netflix/metaflow", "slug": "metaflow", "name": "Metaflow", "kind": "tool", "visibility": "public" },
+        { "repo": "Netflix/mantis", "slug": "mantis", "name": "Mantis", "kind": "infrastructure", "visibility": "public" },
+        { "repo": "google/gemma.cpp", "slug": "gemma-cpp", "name": "Gemma.cpp", "kind": "library", "visibility": "public" }
+      ]
+    },
+    {
+      "id": "workshop",
+      "title": "Workshop",
+      "description": "Mark David Gan's own public repositories. Kept separate from the open-source desk so self-coverage is always labeled. Private repositories are never tracked.",
+      "repos": [
+        { "repo": "markdavidgan/dispatch", "slug": "dispatch", "name": "Dispatch", "kind": "app", "visibility": "public" }
+      ]
+    }
+  ]
+}

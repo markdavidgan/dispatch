@@ -5,13 +5,17 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
-    "build:demo": "tsx scripts/build-demo-data.ts && tsc --noEmit && vite build --config vite.demo.config.ts",
     "preview": "vite preview",
     "lint": "biome check .",
     "format": "biome format --write .",
     "typecheck": "tsc --noEmit",
     "test:e2e": "playwright test",
-    "test:e2e:ui": "playwright test --ui"
+    "test:e2e:ui": "playwright test --ui",
+    "build:static": "tsx scripts/build-content.ts && tsc --noEmit && vite build --config vite.static.config.ts",
+    "content:check": "tsx scripts/build-content.ts --check",
+    "content:verify": "tsx scripts/build-content.ts --check --verify-links",
+    "edition:publish": "tsx scripts/publish-edition.ts",
+    "legacy:export-backend": "tsx scripts/export-legacy-backend.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1053.0",

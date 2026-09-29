@@ -1,6 +1,17 @@
 # Dispatch — Agent Instructions
 
-Dispatch is the standalone extraction of a daily-brief / podcast app from the marklab monorepo. Goals: deployable anywhere (homelab Docker all-in-one, split static-frontend + self-hosted-backend, etc.), single-admin per instance, perimeter-trusting (no app-layer auth).
+Dispatch is a daily editorial briefing on curated public GitHub repositories.
+
+**The public site is a static publication** (ADR 002, 2026-09-29): editions are JSON files under `content/editions/`, prepared by a scheduled ChatGPT task (`docs/operations/chatgpt-daily-edition.md`), validated and compiled by `apps/frontend/scripts/build-content.ts`, and served by the Vite reader via `vite.static.config.ts`. It must build with no backend, database, AI key, TTS or storage service.
+
+Rules for the public publication:
+
+- Editorial writes touch only `content/editions/`. Never widen that boundary for convenience.
+- Never track or cite a private repository. `content/sources.json` is public repos only.
+- Keep validation strict. Fix the edition, never loosen the schema to admit it.
+- Never describe publishing as unattended unless a scheduled connector commit has been observed.
+
+The self-hosted implementation below (the original extraction from the marklab monorepo: Docker all-in-one or Vercel + backend, single-admin, perimeter-trusting) remains supported as an optional deployment.
 
 ## Doc conventions
 

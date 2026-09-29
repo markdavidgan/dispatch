@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
-import { fetchSnapshot, fetchProjects, updateAdminProject, deleteAdminProject } from "@/lib/api";
+import { fetchSnapshot, fetchProjects, updateAdminProject, deleteAdminProject, IS_STATIC } from "@/lib/api";
 import { suggestDisplayName } from "@/lib/projectNames";
 import Seo from "@/components/Seo";
 import FromTheDesk from "@/components/FromTheDesk";
@@ -89,7 +89,10 @@ export default function ProjectDetailPage() {
 
   // Check if project is in the latest briefing (covers the window where
   // briefing_mentions table hasn't been populated yet after a new filing)
-  const isInLatestBrief = snapshot?.brief?.projects?.some((p: any) => p.slug === slug) ?? false;
+  // Committed editions list every tracked repo; coverage is in developments.
+  const isInLatestBrief = snapshot?.brief?.developments
+    ? snapshot.brief.developments.some((d: any) => d.repo_slug === slug)
+    : (snapshot?.brief?.projects?.some((p: any) => p.slug === slug) ?? false);
 
   if (loading) {
     return (
@@ -193,7 +196,7 @@ export default function ProjectDetailPage() {
                   GitHub ↗
                 </a>
               )}
-              {!isEditing && (
+              {!isEditing && !IS_STATIC && (
                 <button
                   onClick={() => startEdit(registryProject ?? project)}
                   className="font-mono text-[11px] uppercase tracking-[0.18em] text-ink-mute border border-ink hover:bg-paper-deep px-3.5 py-2.5 font-medium transition-colors"
@@ -299,9 +302,11 @@ export default function ProjectDetailPage() {
 
           <div className="pt-12 pb-24 grid grid-cols-1 lg:grid-cols-[minmax(0,8fr)_minmax(0,3fr)] gap-16">
             <article>
-              <FromTheDesk body={project.from_the_desk ?? null} generatedAt={project.from_the_desk_generated_at ?? null} />
+              {!IS_STATIC && (
+                <FromTheDesk body={project.from_the_desk ?? null} generatedAt={project.from_the_desk_generated_at ?? null} />
+              )}
               <MentionedInBriefings mentions={mentions} isInLatestBrief={isInLatestBrief} />
-              <EventStream events={events} limit={20} />
+              {!IS_STATIC && <EventStream events={events} limit={20} />}
             </article>
             <aside className="font-disp text-sm">
               <section className="mb-10">

@@ -1,6 +1,10 @@
 #!/usr/bin/env node
 /**
- * Build script for static demo data.
+ * LEGACY: export data from a running self-hosted Dispatch backend.
+ *
+ * The public site no longer uses this; it builds from committed `content/`
+ * (see scripts/build-content.ts). Kept for self-hosted operators who want a
+ * static snapshot of their own instance.
  *
  * Fetches public data from a running Dispatch backend and writes static JSON
  * files to `public/demo-data/`. These files are then baked into the demo build

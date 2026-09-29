@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Gear, List, X } from "@phosphor-icons/react";
+import { IS_STATIC } from "@/lib/api";
 
+// The static publication has no podcast production and no operator surface.
 const NAV = [
   { href: "/", label: "Today" },
   { href: "/briefings", label: "Briefings" },
   { href: "/projects", label: "Projects" },
-  { href: "/podcast", label: "Podcast" },
+  ...(IS_STATIC ? [] : [{ href: "/podcast", label: "Podcast" }]),
 ];
 
 function isActive(pathname: string, href: string) {
@@ -80,7 +82,7 @@ export default function Nav() {
             </Link>
           );
         })}
-        <Link
+        {!IS_STATIC && <Link
           to="/admin"
           aria-label="Admin"
           title="Admin"
@@ -89,7 +91,7 @@ export default function Nav() {
           }`}
         >
           <Gear size={16} weight="regular" />
-        </Link>
+        </Link>}
       </nav>
 
       {/* Mobile toggle */}
@@ -132,8 +134,8 @@ export default function Nav() {
               </Link>
             );
           })}
-          <div className="border-t border-hair mx-4 my-1" />
-          <Link
+          {!IS_STATIC && <div className="border-t border-hair mx-4 my-1" />}
+          {!IS_STATIC && <Link
             to="/admin"
             aria-label="Admin"
             onClick={() => setOpen(false)}
@@ -143,7 +145,7 @@ export default function Nav() {
           >
             <Gear size={16} weight="regular" />
             Admin
-          </Link>
+          </Link>}
         </nav>
       </div>
     </div>

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { fetchProjects, createAdminProject } from "@/lib/api";
+import { fetchProjects, createAdminProject, IS_STATIC } from "@/lib/api";
 import { suggestDisplayName } from "@/lib/projectNames";
 import Seo from "@/components/Seo";
 
@@ -87,7 +87,7 @@ export default function ProjectsPage() {
         <section className="pb-6 border-b border-ink mb-8">
           <div className="flex items-baseline justify-between gap-4">
             <h1 className="font-disp text-[42px] font-extrabold leading-[1.05] tracking-[-0.025em]">Projects</h1>
-            {!creating && (
+            {!creating && !IS_STATIC && (
               <button
                 onClick={() => {
                   setCreating(true);

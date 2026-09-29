@@ -7,7 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- The public site is now a static publication built from committed `content/` (ADR 002). No backend, database, AI key, TTS or storage service is needed to build or serve it.
+- Daily editions are prepared by a scheduled ChatGPT task (`docs/operations/chatgpt-daily-edition.md`) and validated against the strict `dispatch.edition/v1` schema.
+- May 2026 briefings from the retired backend are preserved under `content/legacy/` and labeled as legacy. Podcast production is shown as paused; admin, setup and generation controls are hidden in the public build.
+
 ### Added
+- `npm run content:check`, `content:verify`, `edition:publish` (with `--correction`) and `build:static`.
 - Open-source contributor infrastructure: `LICENSE`, `CONTRIBUTING.md`, `CHANGELOG.md`, issue templates, PR template, and CI workflow.
 - GitHub Sponsors and Ko-fi funding links.
 

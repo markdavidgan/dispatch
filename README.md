@@ -3,24 +3,81 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-0b0b0e.svg)](LICENSE)
 [![CI](https://github.com/markdavidgan/dispatch/actions/workflows/ci.yml/badge.svg)](https://github.com/markdavidgan/dispatch/actions/workflows/ci.yml)
 [![Docker](https://img.shields.io/badge/Docker-Ready-0b0b0e.svg)](docker-compose.yml)
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-dispatch--demo.markdavidgan.com-ff2a2a.svg)](https://dispatch-demo.markdavidgan.com)
+[![Live publication](https://img.shields.io/badge/Live-dispatch--demo.markdavidgan.com-ff2a2a.svg)](https://dispatch-demo.markdavidgan.com)
 
-> A standalone, self-hosted **daily editorial brief generator** and **AI podcast creator**
-> for software projects. Dispatch watches GitHub repositories, automatically synthesizes
-> a **daily developer digest** with audio narration (TTS), and publishes a **weekly
-> podcast** via NotebookLM — turning repo noise into editorial signal.
->
-> Think of it as a self-hosted **developer newsletter** or **AI changelog** that reads
-> itself to you.
+> A daily **editorial briefing** on a curated set of public GitHub repositories,
+> written for working software engineers. Every development links to its source;
+> facts and analysis are kept apart; quiet days are published as quiet.
 
-**Live demo:** [dispatch-demo.markdavidgan.com](https://dispatch-demo.markdavidgan.com) —
-a public instance watching `anthropics/claude-code`, `withastro/astro`,
-`Shopify/hydrogen`, `Netflix/metaflow`, `Netflix/mantis`, `vercel/ai`,
-`vercel/workflow`, `google/gemma.cpp`, and this repo itself (`markdavidgan/dispatch`).
+**Live publication:** [dispatch-demo.markdavidgan.com](https://dispatch-demo.markdavidgan.com).
+It tracks `anthropics/claude-code`, `vercel/ai`, `vercel/workflow`,
+`withastro/astro`, `Shopify/hydrogen`, `Netflix/metaflow`, `Netflix/mantis`,
+`google/gemma.cpp` (open-source desk) and `markdavidgan/dispatch` (workshop).
+The list lives in [`content/sources.json`](content/sources.json).
 
 ![Today page](docs/screenshot-today.png)
 
-Dispatch is deliberately built as a **single-admin per instance, perimeter-trusting**
+---
+
+## How the public publication works (current)
+
+Since 2026-09-29 the public site is a **static publication**
+([ADR 002](docs/architecture/adr/002-static-publication-chatgpt-editorial.md)).
+It has no backend, database, AI key, TTS or storage service at runtime.
+
+```
+content/sources.json ──► ChatGPT scheduled task (08:00 Asia/Manila)
+                           research · select · write · self-check
+                                   │
+             one file: content/editions/<YYYY>/<date>.json
+             (committed by the task when the connector permits,
+              otherwise handed off to `npm run edition:publish`)
+                                   │
+                      GitHub main ─► Vercel build
+                                   │
+               scripts/build-content.ts validates every edition
+               and compiles public/data/*.json (fails closed)
+                                   │
+                         Vite static reader (React)
+```
+
+| Piece | Where |
+|---|---|
+| Edition schema (`dispatch.edition/v1`) | [`apps/frontend/src/lib/edition.ts`](apps/frontend/src/lib/edition.ts) |
+| Content store and rules | [`content/`](content/README.md) |
+| Validator + compiler | [`apps/frontend/scripts/build-content.ts`](apps/frontend/scripts/build-content.ts) |
+| Publish / correct one edition | [`apps/frontend/scripts/publish-edition.ts`](apps/frontend/scripts/publish-edition.ts) |
+| Daily ChatGPT task prompt and schedule | [`docs/operations/chatgpt-daily-edition.md`](docs/operations/chatgpt-daily-edition.md) |
+
+**What is operational:** the static site, the content contract and validator,
+the publish script, and a tested prompt. **What depends on the first scheduled
+run:** whether ChatGPT commits the edition itself or hands it off for one
+command. **Deferred:** narrated briefings and the weekly podcast. Legacy May 2026
+issues keep their hosted narration and are labeled as legacy.
+
+### Operating it
+
+All commands run from `apps/frontend/`.
+
+1. **Add a tracked repository:** public repos only; see [`content/README.md`](content/README.md#adding-a-tracked-repository).
+2. **Generate a daily briefing:** the ChatGPT task does this at 08:00 Manila. To run it by hand, paste the prompt from [`docs/operations/chatgpt-daily-edition.md`](docs/operations/chatgpt-daily-edition.md) into ChatGPT with the GitHub connector enabled.
+3. **Validate an edition:** `npm run content:check` (offline) or `npm run content:verify` (also checks repo visibility and source links).
+4. **Publish an edition:** `pbpaste | npm run edition:publish -- -` (validates, commits exactly one file, pushes).
+5. **Correct an edition:** bump `revision`, append a `corrections` note, `npm run edition:publish -- <file> --correction`.
+6. **Recover from a missed run:** the next run widens its window (max 7 days) and says so; or run the prompt by hand for the missed date. See the runbook.
+7. **Verify the deployment:** wait for the Vercel deployment of the edition commit to be READY, then open `https://dispatch-demo.markdavidgan.com/briefings/<date>` and `…/data/briefings.json`. A failed build means the edition was rejected; the previous deployment is still serving.
+
+---
+
+## Optional: the self-hosted implementation
+
+The original Dispatch is a standalone, self-hosted **daily brief generator** and
+**AI podcast creator**. It remains in this repository (`apps/backend`,
+`apps/frontend/api`, `docker-compose.yml`) for anyone who wants to run it, but
+it is **not** what the public site uses. Everything below describes that
+self-hosted mode.
+
+Dispatch self-hosted is deliberately built as a **single-admin per instance, perimeter-trusting**
 application — no users table, no login page, no JWTs. Authentication lives at the
 deployment perimeter (Cloudflare Access, Tailscale, Caddy basic auth, Authelia, etc.).
 The only required environment variable is `DISPATCH_MASTER_KEY`; every other credential
@@ -28,7 +85,7 @@ is configured through the admin UI and encrypted at rest.
 
 ---
 
-## Architecture at a glance
+## Self-hosted architecture at a glance
 
 | Layer       | Stack                                                                   |
 | ----------- | ----------------------------------------------------------------------- |

@@ -8,6 +8,7 @@ interface Props {
   eventsToday: number;
   weekNo: number;
   linkable?: boolean;
+  countLabel?: string;
 }
 
 export default function Numeral({
@@ -18,6 +19,7 @@ export default function Numeral({
   eventsToday,
   weekNo,
   linkable = true,
+  countLabel = "events today",
 }: Props) {
   const numeralText = String(issueNo).padStart(3, "0");
   const numeralClass =
@@ -49,7 +51,7 @@ export default function Numeral({
           <span className="text-ink font-semibold">{String(heldCount).padStart(2, "0")}</span> held
         </div>
         <div>
-          <span className="text-ink font-semibold">{eventsToday}</span> events today
+          <span className="text-ink font-semibold">{eventsToday}</span> {countLabel}
         </div>
         <div>
           WK <span className="text-ink font-semibold">{weekNo}</span>

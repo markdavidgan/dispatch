@@ -25,7 +25,7 @@ export default function BriefingsPage() {
     <>
       <Seo
         title="Briefings"
-        description="Archive of daily editorial briefings — AI-synthesized reports on tracked software projects."
+        description="Archive of daily editorial briefings on tracked public software projects, each with its sources."
         canonicalPath="/briefings"
       />
       <main className="lg:pl-24">
@@ -35,6 +35,13 @@ export default function BriefingsPage() {
           <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-ink-mute mt-2.5">
             The archive · {briefings.length} filed
           </p>
+          {briefings.some((b) => b.edition_kind === "legacy") && (
+            <p className="font-disp text-[15px] leading-[1.6] text-ink-soft mt-4 max-w-[640px]">
+              Issues marked <span className="font-mono text-[11px] uppercase tracking-[0.14em]">Legacy</span> were
+              produced by the retired self-hosted backend in May 2026 and do not carry per-item source links. Later
+              issues are committed editions with a source for every development.
+            </p>
+          )}
         </section>
 
         {loading ? (
@@ -54,12 +61,18 @@ export default function BriefingsPage() {
                   <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-signal font-semibold tabular-nums row-start-1 col-start-1 flex flex-col">
                     <span>#{String(b.issue_no).padStart(3, "0")}</span>
                     <span className="text-[9.5px] tracking-[0.18em] text-ink-mute uppercase mt-1 font-normal">{b.date}</span>
+                    {b.edition_kind === "legacy" && (
+                      <span className="text-[9px] tracking-[0.18em] text-ink-mute uppercase mt-1 font-normal">Legacy</span>
+                    )}
+                    {b.edition_kind === "quiet" && (
+                      <span className="text-[9px] tracking-[0.18em] text-ink-mute uppercase mt-1 font-normal">Quiet day</span>
+                    )}
                   </span>
                   <span className="font-disp text-lg leading-[1.35] font-medium tracking-[-0.005em] text-ink row-start-1 col-start-2">
                     {b.lead_headline}
                   </span>
                   <span className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-ink-mute font-medium sm:text-right row-start-2 col-start-2 sm:row-start-1 sm:col-start-3 whitespace-nowrap">
-                    {b.active_count} projects · {b.filed_at}
+                    {b.edition_kind === "legacy" ? `${b.active_count} projects` : `${b.active_count} covered`} · {b.filed_at}
                   </span>
                 </Link>
               </li>

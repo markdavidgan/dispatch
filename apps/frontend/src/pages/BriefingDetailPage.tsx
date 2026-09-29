@@ -10,6 +10,8 @@ import LeadArticle from "@/components/LeadArticle";
 import Addendum from "@/components/Addendum";
 import ProjectList from "@/components/ProjectList";
 import AudioPlayer from "@/components/AudioPlayer";
+import EditionDevelopments from "@/components/EditionDevelopments";
+import EditionProvenance from "@/components/EditionProvenance";
 
 function isoWeek(dateStr: string): number {
   const d = new Date(`${dateStr}T00:00:00Z`);
@@ -89,13 +91,16 @@ export default function BriefingDetailPage() {
                 date={brief.date}
                 activeCount={active}
                 heldCount={held}
-                eventsToday={brief.recent_events.length}
+                eventsToday={brief.developments?.length ?? brief.recent_events.length}
+                countLabel={brief.developments ? "stories filed" : "events today"}
                 weekNo={isoWeek(brief.date)}
                 linkable={false}
               />
-              <div className="-mt-6 mb-10">
-                <AudioPlayer leadUrl={brief.audio_lead_url} addendumUrl={brief.audio_addendum_url} />
-              </div>
+              {brief.audio_lead_url && (
+                <div className="-mt-6 mb-10">
+                  <AudioPlayer leadUrl={brief.audio_lead_url} addendumUrl={brief.audio_addendum_url} />
+                </div>
+              )}
               {brief.lead_article ? (
                 <LeadArticle
                   headline={brief.lead_headline}
@@ -108,8 +113,16 @@ export default function BriefingDetailPage() {
               {brief.addendums.map((a: any, i: number) => (
                 <Addendum key={i} label={a.label} body={a.body} />
               ))}
+              {brief.developments && (
+                <EditionDevelopments
+                  developments={brief.developments}
+                  routine={brief.routine ?? []}
+                  quiet={brief.edition_kind === "quiet"}
+                />
+              )}
               <ProjectList projects={projects} />
 
+              {brief.recent_events.length > 0 && (
               <section className="mt-16 pt-5 border-t border-ink">
                 <h2 className="font-mono text-[11px] uppercase tracking-[0.22em] text-ink pb-3.5 font-semibold">
                   Recent events for this day
@@ -141,6 +154,17 @@ export default function BriefingDetailPage() {
                   </div>
                 ))}
               </section>
+              )}
+              {brief.edition_kind && (
+                <EditionProvenance
+                  kind={brief.edition_kind}
+                  coverage={brief.coverage}
+                  provenance={brief.provenance}
+                  revision={brief.revision}
+                  corrections={brief.corrections}
+                  uncertainty={brief.uncertainty}
+                />
+              )}
             </article>
           </main>
         </div>

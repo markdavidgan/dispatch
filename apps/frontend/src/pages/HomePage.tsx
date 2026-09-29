@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { fetchSnapshot, fetchLive } from "@/lib/api";
+import { fetchSnapshot, fetchLive, IS_STATIC } from "@/lib/api";
 import Seo from "@/components/Seo";
 import { formatTimeLocalShort } from "@/lib/time";
 import Masthead from "@/components/Masthead";
@@ -11,6 +11,8 @@ import ProjectList from "@/components/ProjectList";
 import AudioPlayer from "@/components/AudioPlayer";
 import RefreshButton from "@/components/RefreshButton";
 import FilingTicker from "@/components/FilingTicker";
+import EditionDevelopments from "@/components/EditionDevelopments";
+import EditionProvenance from "@/components/EditionProvenance";
 
 function isoWeek(dateStr: string): number {
   const d = new Date(`${dateStr}T00:00:00Z`);
@@ -58,13 +60,17 @@ export default function HomePage() {
         <Seo title="Today" canonicalPath="/" />
         <main className="max-w-[1400px] mx-auto px-4 sm:px-8 py-24 text-center">
           <p className="font-disp text-base text-ink-soft mb-6">
-            The newsroom hasn't filed yet.
+            {IS_STATIC
+              ? "No edition has been published yet."
+              : "The newsroom hasn't filed yet."}
           </p>
-          <RefreshButton
-            variant="button"
-            label="Generate Briefing"
-            onSuccess={() => window.location.reload()}
-          />
+          {!IS_STATIC && (
+            <RefreshButton
+              variant="button"
+              label="Generate Briefing"
+              onSuccess={() => window.location.reload()}
+            />
+          )}
         </main>
       </>
     );
@@ -99,9 +105,11 @@ export default function HomePage() {
             durationSec={brief.audio?.lead_duration_s ?? undefined}
           />
           <FilingTicker rows={tickerRows} />
-          <div className="flex items-center justify-end gap-3 py-2">
-            <RefreshButton />
-          </div>
+          {!IS_STATIC && (
+            <div className="flex items-center justify-end gap-3 py-2">
+              <RefreshButton />
+            </div>
+          )}
 
           <main className="pt-12 pb-24 grid grid-cols-1 lg:grid-cols-[minmax(0,8fr)_minmax(0,3fr)] gap-16">
             <article>
@@ -110,23 +118,43 @@ export default function HomePage() {
                 date={brief.date}
                 activeCount={counts.active}
                 heldCount={counts.held}
-                eventsToday={snapshot?.recent_events?.length ?? 0}
+                eventsToday={brief.developments?.length ?? snapshot?.recent_events?.length ?? 0}
+                countLabel={brief.developments ? "stories filed" : "events today"}
                 weekNo={isoWeek(brief.date)}
               />
-              <div className="-mt-6 mb-10">
-                <AudioPlayer
-                  leadUrl={brief.audio?.lead_url}
-                  addendumUrl={brief.audio?.addendum_url}
-                />
-              </div>
+              {brief.audio?.lead_url && (
+                <div className="-mt-6 mb-10">
+                  <AudioPlayer
+                    leadUrl={brief.audio.lead_url}
+                    addendumUrl={brief.audio.addendum_url}
+                  />
+                </div>
+              )}
               <LeadHero headline={brief.lead_headline} body={brief.lead_body} />
               {brief.addendums?.map((a: any, i: number) => (
                 <Addendum key={`${a.filed_at}-${i}`} label={a.label} body={a.body} />
               ))}
+              {brief.developments && (
+                <EditionDevelopments
+                  developments={brief.developments}
+                  routine={brief.routine ?? []}
+                  quiet={brief.edition_kind === "quiet"}
+                />
+              )}
               <ProjectList
                 projects={brief.projects}
                 liveStats={live?.projects}
               />
+              {brief.edition_kind && (
+                <EditionProvenance
+                  kind={brief.edition_kind}
+                  coverage={brief.coverage}
+                  provenance={brief.provenance}
+                  revision={brief.revision}
+                  corrections={brief.corrections}
+                  uncertainty={brief.uncertainty}
+                />
+              )}
             </article>
 
             <aside className="font-disp text-sm">
@@ -138,7 +166,10 @@ export default function HomePage() {
                   </span>
                 </h3>
                 <div className="grid grid-cols-2 border-t border-b border-hair">
-                  <Cell n={String(snapshot?.recent_events?.length ?? 0)} l="Events" />
+                  <Cell
+                    n={String(brief.developments?.length ?? snapshot?.recent_events?.length ?? 0)}
+                    l={brief.developments ? "Stories" : "Events"}
+                  />
                   <Cell n={String(counts.active)} l="Projects" />
                 </div>
               </section>

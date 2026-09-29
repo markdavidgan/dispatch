@@ -1,2 +1,6 @@
 .vercel
 .env*.local
+
+# Compiled from content/ by scripts/build-content.ts
+public/data/
+public/data.tmp/

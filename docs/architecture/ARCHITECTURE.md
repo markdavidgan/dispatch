@@ -1,6 +1,16 @@
 # Architecture
 
-Dispatch is a single-admin, perimeter-trusting daily editorial brief generator.
+> **Public deployment (since 2026-09-29): static publication.** The public
+> site is compiled from committed `content/` and has no runtime backend. Editions
+> are prepared daily by a scheduled ChatGPT task. See
+> [ADR 002](adr/002-static-publication-chatgpt-editorial.md),
+> [`content/README.md`](../../content/README.md) and
+> [`docs/operations/chatgpt-daily-edition.md`](../operations/chatgpt-daily-edition.md).
+>
+> Everything below describes the **optional self-hosted implementation**, which
+> remains in the repository but is not what the public site runs.
+
+Self-hosted Dispatch is a single-admin, perimeter-trusting daily editorial brief generator.
 It can run as an all-in-one Docker stack or be split across a serverless edge
 (Vercel) and a self-hosted backend.
 

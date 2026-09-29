@@ -1,6 +1,24 @@
 # Deployment
 
-Dispatch supports two deployment topologies. Choose based on your
+## Public static publication (what `dispatch-demo.markdavidgan.com` runs)
+
+| Setting | Value |
+|---|---|
+| Vercel project | `dispatch-demo`, root directory `apps/frontend` |
+| Build | `npm run build:static` (from `apps/frontend/vercel.json`): validate + compile `content/` → `public/data/`, typecheck, Vite build with `vite.static.config.ts` |
+| Runtime env vars | none |
+| Trigger | push to `main` (normally one edition file) |
+| Failure behavior | an invalid edition fails the build; the previous deployment keeps serving |
+
+Verify a publish: the deployment for the edition commit is READY, then
+`https://dispatch-demo.markdavidgan.com/briefings/<date>` renders and
+`/data/briefings.json` lists the edition.
+
+The rest of this document covers the **optional self-hosted implementation**.
+
+## Self-hosted topologies
+
+Self-hosted Dispatch supports two deployment topologies. Choose based on your
 infrastructure and operational preferences.
 
 | Topology | Best for | Complexity |

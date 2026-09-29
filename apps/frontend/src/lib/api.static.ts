@@ -1,26 +1,25 @@
 /**
- * Demo-mode API wrapper.
+ * Static-publication API wrapper.
  *
- * Mirrors the exports of `api.ts` but reads from static JSON files baked into
- * the build at `/demo-data/`. Used only for static demo deployments;
- * self-hosted instances continue to use the real `api.ts`.
+ * Mirrors the exports of `api.ts` but reads JSON compiled from the committed
+ * `content/` directory by `scripts/build-content.ts` into `/data/`. This is
+ * the public Dispatch deployment: no backend, database, or AI key at runtime.
+ * Self-hosted instances continue to use the live `api.ts`.
  *
- * To build a demo:
- *   npm run build:demo
+ *   npm run build:static
  *
- * This swaps `@/lib/api` to this module via `vite.demo.config.ts`.
+ * `vite.static.config.ts` swaps `@/lib/api` to this module.
  */
 
-export const IS_DEMO = true;
+export const IS_STATIC = true;
 
-const DEMO_BASE = "/demo-data";
+const DATA_BASE = "/data";
 
 async function demoFetch(path: string): Promise<unknown> {
   const cleanPath = path.split("?")[0];
-  const resp = await fetch(`${DEMO_BASE}${cleanPath}.json`);
+  const resp = await fetch(`${DATA_BASE}${cleanPath}.json`);
   if (!resp.ok) {
-    const text = await resp.text();
-    throw new Error(`Demo data ${cleanPath} failed: ${resp.status} ${text}`);
+    throw new Error(`Published data ${cleanPath} is unavailable (${resp.status})`);
   }
   return resp.json();
 }
@@ -55,9 +54,13 @@ export async function fetchPodcastEpisodes(slug: string) {
   return demoFetch(`/podcast-${encodeURIComponent(slug)}-episodes`);
 }
 
+export async function fetchCollections() {
+  return demoFetch("/collections");
+}
+
 export function audioUrl(_key: string): string {
-  // Demo builds do not include MP3 files; return an empty string so the
-  // audio player renders its fallback state.
+  // The static publication hosts no podcast audio; the player renders its
+  // fallback state. Legacy lead narrations carry absolute URLs instead.
   return "";
 }
 
@@ -68,23 +71,23 @@ export async function listSettings(_prefix = "") {
 }
 
 export async function putSetting(_key: string, _value: string) {
-  throw new Error("Demo mode — settings are read-only.");
+  throw new Error("Static publication — settings are read-only.");
 }
 
 export async function bulkUpdateSettings(_settings: Record<string, string>) {
-  throw new Error("Demo mode — settings are read-only.");
+  throw new Error("Static publication — settings are read-only.");
 }
 
 export async function createAdminProject(_body: object) {
-  throw new Error("Demo mode — projects are read-only.");
+  throw new Error("Static publication — projects are read-only.");
 }
 
 export async function updateAdminProject(_slug: string, _body: object) {
-  throw new Error("Demo mode — projects are read-only.");
+  throw new Error("Static publication — projects are read-only.");
 }
 
 export async function deleteAdminProject(_slug: string) {
-  throw new Error("Demo mode — projects are read-only.");
+  throw new Error("Static publication — projects are read-only.");
 }
 
 export async function listSchedules() {
@@ -92,7 +95,7 @@ export async function listSchedules() {
 }
 
 export async function updateSchedule(_jobName: string, _body: object) {
-  throw new Error("Demo mode — schedules are read-only.");
+  throw new Error("Static publication — schedules are read-only.");
 }
 
 export async function listRuns(_params = "") {
@@ -104,13 +107,13 @@ export async function fetchSetupStatus() {
 }
 
 export async function triggerBackup() {
-  throw new Error("Demo mode — backup is not available.");
+  throw new Error("Static publication — backup is not available.");
 }
 
 export async function refreshBriefing() {
-  throw new Error("Demo mode — briefing generation is not available.");
+  throw new Error("Static publication — briefing generation is not available.");
 }
 
 export async function generateBriefing() {
-  throw new Error("Demo mode — briefing generation is not available.");
+  throw new Error("Static publication — briefing generation is not available.");
 }
