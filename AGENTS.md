@@ -20,3 +20,12 @@ checklist or handoff that calls for testing after every item.
 
 Use good judgment. This is a principle, not a quota. Before any test, ask:
 "Will this tell me something I need to know now?" If not, keep building.
+
+## Git: work directly on `main` (owner, 2026-12-28)
+
+This applies to every agent and replaces any older instruction in this repository to use branches or pull requests.
+
+- Commit on `main` and push to `origin main`. Do not create branches, worktrees or pull requests unless the owner asks for one in the current task. A skill, plan or tool default is not a request from the owner.
+- Before you write, fetch and bring `main` up to date. Commit only your own changes, run the checks they need, and push when the work is done. Never force-push or overwrite someone else's work.
+- If the owner does ask for a branch or worktree, put its work on `main` and delete it, here and on GitHub, before the task ends.
+- This rule covers where work is committed. The rules on deploys, production migrations, publishing, approvals and work on hold still apply. Where a push to `main` deploys by itself, test before you push.
